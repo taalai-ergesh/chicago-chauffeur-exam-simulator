@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chicago Public Chauffeur Exam Simulator</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --surface: #fcfdff;
+      --surface-2: #fafafa;
+      --surface-3: #f1f5f9;
+      --text: #222;
+      --muted: #666;
+      --text-soft: #3d4b5c;
+      --border: #dce3ee;
+      --border-dark: #cfd8e3;
+      --border-soft: #e3e8f0;
+      --border-soft-2: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eef3ff;
+      --secondary: #e9eef7;
+      --danger: #dc2626;
+      --success: #15803d;
+      --success-bg: #ecfdf3;
+      --success-border: #86d6a7;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #ef9a9a;
+      --warning-bg: #fffbeb;
+      --warning-border: #f5d08a;
+      --info-bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --bg: #0b1220;
+      --card: #162033;
+      --surface: #1b263b;
+      --surface-2: #1f2b42;
+      --surface-3: #24324d;
+      --text: #f3f7ff;
+      --muted: #b8c4d8;
+      --text-soft: #d7e0ef;
+      --border: #3a4963;
+      --border-dark: #55657f;
+      --border-soft: #334155;
+      --border-soft-2: #3a475c;
+      --primary: #3b82f6;
+      --primary-soft: #1d3d75;
+      --secondary: #31415d;
+      --danger: #ef4444;
+      --success: #4ade80;
+      --success-bg: #0f2f1c;
+      --success-border: #1f8f4d;
+      --error: #f87171;
+      --error-bg: #3a1414;
+      --error-border: #b63a3a;
+      --warning-bg: #3a3217;
+      --warning-border: #b8953d;
+      --info-bg: #1c2840;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 30px auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      padding: 24px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    h1, h2, h3 { margin-top: 0; color: var(--text); }
+    label { color: var(--text); }
+    .hidden { display: none; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .setup-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin: -8px 0 16px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 15px;
+    }
+
+    .badge {
+      background: var(--primary-soft);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .question-box {
+      margin-top: 10px;
+      padding: 20px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: var(--surface);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-number {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 24px;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .question-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      font-size: 13px;
+      padding: 6px 10px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      color: var(--text-soft);
+      font-weight: bold;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      display: block;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      background: var(--card);
+      color: var(--text);
+      user-select: none;
+    }
+
+    .option:hover {
+      border-color: #7aa2ff;
+      background: var(--primary-soft);
+    }
+
+    .option input {
+      margin-right: 10px;
+      accent-color: var(--primary);
+    }
+
+    .option.correct-option {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .option.wrong-option {
+      border-color: var(--error-border);
+      background: var(--error-bg);
+      color: var(--error);
+      font-weight: bold;
+    }
+
+    .option.locked { cursor: default; }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .feedback.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error);
+    }
+
+    .feedback-explanation {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed currentColor;
+      opacity: 0.95;
+    }
+
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .top-controls {
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+      transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover { opacity: 0.95; }
+
+    .primary { background: var(--primary); color: white; }
+    .secondary { background: var(--secondary); color: var(--text); }
+    .danger { background: var(--danger); color: white; }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--info-bg);
+      border: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .review-item {
+      border: 1px solid var(--border-soft-2);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: var(--card);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .correct { color: var(--success); font-weight: bold; }
+    .wrong { color: var(--error); font-weight: bold; }
+    .muted { color: var(--muted); }
+
+    .config {
+      margin-bottom: 20px;
+      padding: 16px;
+      border: 1px solid var(--border-soft-2);
+      border-radius: 12px;
+      background: var(--surface-2);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .config-row { margin: 0; }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-dark);
+      font-size: 15px;
+      margin-top: 6px;
+      background: var(--card);
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .legend {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend span {
+      background: var(--surface-3);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      .question-text { font-size: 20px; }
+      .container { padding: 16px; margin: 14px auto; }
+      .topbar { align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Chicago Public Chauffeur / Livery Exam Simulator</h1>
+
+    <div id="setupScreen">
+      <div class="setup-actions">
+        <button data-theme-toggle onclick="toggleTheme()" class="secondary">🌙 Dark Mode</button>
+      </div>
+
+      <div class="config">
+        <div class="config-grid">
+          <div class="config-row">
+            <label for="mode"><strong>Mode</strong></label>
+            <select id="mode">
+              <option value="practice" selected>Practice mode</option>
+              <option value="exam">Exam mode</option>
+            </select>
+          </div>
+
+          <div class="config-row">
+            <label for="category"><strong>Category</strong></label>
+            <select id="category">
+              <option value="all">All categories (160)</option>
+              <option value="geography">Geography (39)</option>
+              <option value="rules">Rules / ADA / customer service (33)</option>
+              <option value="hotels">Hotels (22)</option>
+              <option value="landmarks">Landmarks / stations (31)</option>
+              <option value="hospitals">Hospitals (6)</option>
+              <option value="districts">Districts / Neighborhoods (6)</option>
+              <option value="universities">Universities (8)</option>
+              <option value="safe_driving">Safe driving / bike lanes (15)</option>
+            </select>
+          </div>
+
+          <div class="config-row">
+            <label for="questionCount"><strong>Number of questions</strong></label>
+            <input id="questionCount" type="number" min="1" value="25" />
+          </div>
+
+          <div class="config-row">
+            <label for="questionMode"><strong>Question selection</strong></label>
+            <select id="questionMode">
+              <option value="all" selected>Use all questions in selected category</option>
+              <option value="custom">Use custom number above</option>
+            </select>
+          </div>
+
+          <div class="config-row">
+            <label for="minutes"><strong>Timer (minutes)</strong></label>
+            <input id="minutes" type="number" min="1" value="25" />
+          </div>
+        </div>
+      </div>
+
+      <button class="primary" onclick="startQuiz()">Start Test</button>
+
+      <div class="legend">
+        <span>Practice mode = immediate answer</span>
+        <span>Exam mode = answers shown at the end</span>
+        <span>Randomized question order</span>
+        <span>Randomized answer order</span>
+      </div>
+
+      <div class="footer-note">
+        Study content adapted from chauffeur-training materials and City of Chicago BACP guidance. Application design and functionality created independently. This is an unofficial study tool and is not affiliated with or endorsed by any driving school or the City of Chicago.
+      </div>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="primary" onclick="goHome()">🏠 Home</button>
+        </div>
+
+        <div class="stats">
+          <div class="badge" id="progressBadge">Question 1 / 1</div>
+          <div class="badge" id="answeredBadge">Answered: 0</div>
+          <div class="badge" id="timerBadge">Time: 15:00</div>
+        </div>
+
+        <div class="topbar-right">
+          <button data-theme-toggle onclick="toggleTheme()" class="secondary">🌙 Dark Mode</button>
+        </div>
+      </div>
+
+      <div class="controls top-controls">
+        <button class="secondary" onclick="prevQuestion()">Previous</button>
+        <button class="secondary" onclick="nextQuestion()">Next</button>
+        <button class="danger" onclick="submitQuiz()">Finish Test</button>
+      </div>
+
+      <div class="question-box">
+        <div class="question-number" id="questionNumber"></div>
+        <div class="question-meta">
+          <span class="pill" id="categoryPill">Category</span>
+          <span class="pill" id="typePill">Type</span>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div id="feedbackBox" class="feedback"></div>
+      </div>
+
+      <div class="controls">
+        <button class="secondary" onclick="prevQuestion()">Previous</button>
+        <button class="secondary" onclick="nextQuestion()">Next</button>
+        <button class="danger" onclick="submitQuiz()">Finish Test</button>
+      </div>
+    </div>
+
+    <div id="resultScreen" class="hidden">
+      <div class="result-box">
+        <h2>Results</h2>
+        <p id="scoreLine"></p>
+        <p id="percentLine"></p>
+        <p id="timeLine"></p>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <button class="primary" onclick="restartQuiz()">Try Again</button>
+        <button class="primary" onclick="goHome()">🏠 Home</button>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <h3>Review</h3>
+        <div id="reviewContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questionBank = [
+      { id: 1, category: 'geography', question: "The only Hotel located on O'Hare Airport Grounds is:", options: ["Hilton", "Hyatt", "Aloft", "Double Tree"], answer: "Hilton", explanation: "Chicago O'Hare Hilton is the only hotel located on O'Hare Airport grounds in your study packet." },
+      { id: 2, category: 'landmarks', question: "On which streets is the John Hancock building located?", options: ["State & Madison", "Chicago & Wells", "Michigan & Delaware", "Clark & Randolph"], answer: "Michigan & Delaware", explanation: "The John Hancock Building is memorized in the packet as Michigan and Delaware." },
+      { id: 3, category: 'geography', question: "The Ronald Reagan Tollway (I-88) is extended from:", options: ["The Eisenhower Expressway (I-290)", "The Stevenson Expressway (I-55)", "The Kennedy Expressway (I-90/I-94)", "The Dan Ryan Expressway (I-90/I-94)"], answer: "The Eisenhower Expressway (I-290)", explanation: "To go west toward Aurora and beyond, I-88 continues from the Eisenhower Expressway (I-290)." },
+      { id: 4, category: 'landmarks', question: "Chicago's City Hall is located at:", options: ["Clark St. & Ontario St.", "LaSalle St. & Washington St.", "Michigan Ave. & Madison St.", "Randolph St. & Canal St."], answer: "LaSalle St. & Washington St.", explanation: "Chicago City Hall is listed in the packet at 121 N. LaSalle Street, which is LaSalle and Washington." },
+      { id: 5, category: 'landmarks', question: "The Griffin Museum of Science and Industry is located at:", options: ["Cermak Road & Michigan Ave.", "14th & Lake Shore Drive", "Erie St. & Wells St.", "57th & Lake Shore Drive"], answer: "57th & Lake Shore Drive", explanation: "The museum is memorized in the packet as 57th Street and Lake Shore Drive." },
+      { id: 6, category: 'geography', question: "Chicago Heights is located:", options: ["South of Chicago", "West of Chicago", "North of Chicago", "Within Chicago"], answer: "South of Chicago", explanation: "Chicago Heights is south of the city of Chicago." },
+      { id: 7, category: 'geography', question: "What highway would you use to go to Oak Brook from downtown?", options: ["The Kennedy Expressway (I-90/I-94)", "The Stevenson Expressway (I-55)", "The Northwest Tollway (I-90)", "The Eisenhower Expressway (I-290)"], answer: "The Eisenhower Expressway (I-290)", explanation: "Oak Brook is reached westbound from downtown by taking I-290." },
+      { id: 8, category: 'geography', question: "Bedford Park is located ______ of Chicago.", options: ["Southwest", "Northwest", "West", "Southeast"], answer: "Southwest", explanation: "Bedford Park is southwest of Chicago." },
+      { id: 9, category: 'geography', question: "What two streets mark the zero hundred of north/south and east/west in the City?", options: ["Lake & State", "Madison & State", "Lake & Canal", "Western & Division"], answer: "Madison & State", explanation: "Chicago’s address grid begins at State Street and Madison Street. State divides east/west, and Madison divides north/south." },
+      { id: 10, category: 'geography', question: "How far west is Western Avenue?", options: ["5600", "3200", "2400", "1200"], answer: "2400", explanation: "Western Avenue is 2400 West on the Chicago grid." },
+      { id: 11, category: 'landmarks', question: "McCormick Place is located at:", options: ["23rd & Lake Shore Drive", "Pulaski Rd. & Peterson Ave.", "14th & Lake Shore Drive", "Monroe & Michigan Ave."], answer: "23rd & Lake Shore Drive", explanation: "The packet teaches McCormick Place as being at 23rd and Lake Shore Drive." },
+      { id: 12, category: 'geography', question: "How far south is Roosevelt Road?", options: ["10300", "2200", "1000", "1200"], answer: "1200", explanation: "Roosevelt Road is 1200 South on the Chicago grid." },
+      { id: 13, category: 'geography', question: "How far north is Irving Park Road?", options: ["1200", "3200", "4000", "7200"], answer: "4000", explanation: "Irving Park Road is 4000 North." },
+      { id: 14, category: 'geography', question: "Which two streets are diagonal streets?", options: ["Elston Ave and North Ave", "Division St and Western Ave", "Elston Ave and Clybourn Ave", "Eastman St and Stony Island Ave"], answer: "Elston Ave and Clybourn Ave", explanation: "Elston and Clybourn are diagonal streets in the packet’s geography section. North Avenue is not diagonal." },
+      { id: 15, category: 'universities', question: "Roosevelt Rd is closest to:", options: ["University of Chicago", "University of Illinois-Chicago", "Loyola University", "Northwestern University"], answer: "University of Illinois-Chicago", explanation: "UIC is memorized as Halsted and Roosevelt, so Roosevelt Road is closest to UIC." },
+      { id: 16, category: 'geography', question: "Another name for 22nd Street in Chicago is:", options: ["Columbus Ave.", "Southwest Highway", "Lincoln Ave.", "Cermak Rd."], answer: "Cermak Rd.", explanation: "22nd Street is also known as Cermak Road." },
+      { id: 17, category: 'landmarks', question: "Lincoln Park Zoo is closest to:", options: ["31st Street", "Damen Ave.", "Mannheim Rd.", "North Clark St."], answer: "North Clark St.", explanation: "Lincoln Park Zoo is taught in the packet as being in Lincoln Park near Fullerton, Clark, and North." },
+      { id: 18, category: 'geography', question: "Beginning at Division, in which general direction does Clybourn run?", options: ["Southeast", "Northwest", "West", "Northeast"], answer: "Northwest", explanation: "Clybourn runs northwest from the Division area." },
+
+      { id: 19, category: 'hospitals', question: "Hospitals closest to the Eisenhower (I-290) include:", options: ["Northwestern and St. Joseph", "Stroger (Cook County) and Rush University Med.", "Edgewater and Swedish Covenant", "University of Chicago and Jackson Park"], answer: "Stroger (Cook County) and Rush University Med.", explanation: "The packet links I-290 most closely with Stroger Hospital and Rush University Medical Center." },
+
+      { id: 20, category: 'geography', question: "Halsted St. is west of:", options: ["California Ave.", "Chicago Ave.", "Wabash Ave.", "Roosevelt Road"], answer: "Wabash Ave.", explanation: "Wabash is east of State in the Loop, while Halsted is 800 West, so Halsted is west of Wabash." },
+      { id: 21, category: 'geography', question: "Wabash Avenue is east of:", options: ["Michigan Ave.", "LaSalle St.", "Columbus Dr.", "Washington St."], answer: "LaSalle St.", explanation: "LaSalle is west of State, while Wabash is east of State, so Wabash is east of LaSalle." },
+      { id: 22, category: 'geography', question: "In the Loop, LaSalle is:", options: ["One-way street going north", "Two-way street", "One-way going south", "One-way going west"], answer: "Two-way street", explanation: "In the Loop, LaSalle is treated as a two-way street in your study material." },
+      { id: 23, category: 'landmarks', question: "The Adler Planetarium is nearest to:", options: ["Solidarity Drive and Lake Shore Drive", "Clark and Armitage", "North Avenue and Clark", "57th and Lake Shore Drive"], answer: "Solidarity Drive and Lake Shore Drive", explanation: "The Adler Planetarium is reached by Solidarity Drive off Lake Shore Drive." },
+      { id: 24, category: 'geography', question: "In the Loop, Dearborn St is:", options: ["One-way going south", "Two-way street", "One-way going north", "One-way going east"], answer: "One-way going north", explanation: "The packet teaches Dearborn as one-way northbound in the Loop." },
+      { id: 25, category: 'landmarks', question: "Where does the Magnificent Mile end?", options: ["Grand Park", "Millennium Park", "Chicago River", "North Avenue Beach"], answer: "Chicago River", explanation: "The Magnificent Mile runs along North Michigan Avenue and ends at the Chicago River on the south side." },
+      { id: 26, category: 'landmarks', question: "The Greyhound Bus Station is closest to:", options: ["Harrison & Desplaines", "Lake Shore Dr & Ohio", "Canal & Congress", "Michigan & Adams"], answer: "Harrison & Desplaines", explanation: "Greyhound Bus Station is listed in the packet at 630 W. Harrison, near Harrison and Desplaines." },
+      { id: 27, category: 'geography', question: "Where does Lower Wacker begin, and where does it end?", options: ["Begins at North Avenue, ends on Michigan Ave", "Begins at Division, ends on Ontario Ave", "Begins at Adams, ends on Harrison", "Begins at Lake Shore Dr. ends on Ida B. Wells"], answer: "Begins at Lake Shore Dr. ends on Ida B. Wells", explanation: "Your exam prep sheet teaches Lower Wacker as starting at Lake Shore Drive and ending near Ida B. Wells." },
+      { id: 28, category: 'geography', question: "What's the most direct route from O'Hare to Evanston?", options: ["I-294 exit on Dempster East", "I-290 exit on Independence", "I-90 exit on Foster", "Mannheim North to Willow East"], answer: "I-294 exit on Dempster East", explanation: "For the exam, the memorized direct route from O'Hare to Evanston is I-294 with the Dempster exit eastbound." },
+      { id: 29, category: 'geography', question: "At O'Hare, on what road is the commercial staging lot located?", options: ["O'Hare Way", "Bessie Coleman Dr.", "Higgins Rd."], answer: "Bessie Coleman Dr.", explanation: "The O'Hare commercial staging lot is memorized in the packet as being on Bessie Coleman Drive." },
+      { id: 30, category: 'landmarks', question: "Where is Daley Center closest to?", options: ["Clark and Monroe", "Clark and Washington", "Adams and LaSalle", "Michigan and Lake"], answer: "Clark and Washington", explanation: "Daley Center is at 50 W. Washington, closest to Clark and Washington." },
+      { id: 31, category: 'geography', question: "At Midway, at which intersection is the commercial staging lot located?", options: ["55th and Laramie", "26th and Pulaski", "55th and Kilpatrick"], answer: "55th and Kilpatrick", explanation: "The Midway staging lot is taught as being at 55th and Kilpatrick." },
+      { id: 32, category: 'hotels', question: "The Chicago Hotel Collection Mag Mile (also known as 'MileNorthHotel') is closest to:", options: ["Superior and Michigan", "Division and State", "Roosevelt and Michigan", "Clark and Randolph"], answer: "Superior and Michigan", explanation: "MileNorthHotel is memorized in the packet as Superior and Michigan." },
+      { id: 33, category: 'geography', question: "Dearborn is east of:", options: ["Wells St.", "State St.", "Michigan Ave.", "Ohio St."], answer: "Wells St.", explanation: "In the Loop order from west to east, Wells comes before Dearborn, so Dearborn is east of Wells." },
+      { id: 34, category: 'geography', question: "What is the most direct route from Downtown Chicago to Downtown Oak Park?", options: ["I-290 to Harlem", "Madison St going Westbound", "Grand to Oak Park", "I-90/94 to Harlem"], answer: "I-290 to Harlem", explanation: "The exam prep sheet uses I-290 to Harlem as the memorized direct route from downtown to downtown Oak Park." },
+      { id: 35, category: 'geography', question: "Starting on Chicago Avenue, in which general direction does Ogden Run?", options: ["North", "East", "SouthWest", "Southeast"], answer: "SouthWest", explanation: "Ogden runs diagonally southwest from the Chicago Avenue area." },
+      { id: 36, category: 'geography', question: "Which of these is NOT a true Diagonal Street?", options: ["Clark", "Elston", "Archer", "Lincoln"], answer: "Clark", explanation: "The packet notes Clark as not being a true diagonal street, while Elston, Archer, and Lincoln are used as diagonals." },
+      { id: 37, category: 'hotels', question: "Congress Hotel is closest to:", options: ["Wacker Dr & Michigan", "23rd & Lake Shore Dr", "Michigan & Ida B. Wells Dr", "Michigan & Randolph"], answer: "Michigan & Ida B. Wells Dr", explanation: "Congress Plaza Hotel is on South Michigan Avenue near Ida B. Wells Drive." },
+      { id: 38, category: 'geography', question: "On what side of the street is the address for 2124 N. Ashland?", options: ["West", "South", "Southwest", "East"], answer: "West", explanation: "Even numbers are on the west and north sides of the street. 2124 is an even number, so it is on the west side of Ashland." },
+      { id: 39, category: 'geography', question: "How many miles are within 16 Chicago Blocks?", options: ["1 Mile", "2 miles", "8 miles", "16 miles"], answer: "2 miles", explanation: "Chicago uses roughly 8 blocks per mile, so 16 blocks equals 2 miles." },
+      { id: 40, category: 'geography', question: "On what side of the street is the address for 3935 W. Addison?", options: ["North", "Southwest", "South", "Northwest"], answer: "South", explanation: "Odd numbers are on the south and east sides. 3935 is odd, so it is on the south side of Addison." },
+      { id: 41, category: 'geography', question: "Which of the following streets make up the south border of the Loop?", options: ["Clark St", "Wabash Ave", "Van Buren St", "Michigan Ave"], answer: "Van Buren St", explanation: "The Loop boundaries are Lake on the north, Van Buren on the south, Wabash on the east, and Wells on the west." },
+      { id: 42, category: 'geography', question: "What street is 4000 West?", options: ["Chicago", "Western", "40th", "Pulaski"], answer: "Pulaski", explanation: "Pulaski Avenue is 4000 West." },
+      { id: 43, category: 'landmarks', question: "What Chicago landmark is located near the intersection of Grand and Streeter?", options: ["University of Chicago", "Shedd Aquarium", "Navy Pier", "Willis Tower"], answer: "Navy Pier", explanation: "Navy Pier is accessed from the Grand and Streeter area." },
+      { id: 44, category: 'landmarks', question: "Chicago Mercantile Exchange is nearest to:", options: ["Wacker and Monroe", "LaSalle and Congress", "Michigan and Chestnut", "Monroe and Dearborn"], answer: "Wacker and Monroe", explanation: "Chicago Mercantile Exchange is listed in the packet at 20 S. Wacker, near Wacker and Monroe." },
+      { id: 45, category: 'geography', question: "In the Loop, Washington St is:", options: ["Two-Way Street", "One-Way Street going North", "One-Way Street going East", "One-Way Street going West"], answer: "One-Way Street going East", explanation: "Washington Street is memorized in the Loop as one-way eastbound." },
+      { id: 46, category: 'landmarks', question: "The Chicago park that contains a zoo and the Chicago Historical Society/Chicago History Museum is:", options: ["Rogers Park", "Garfield Park", "Lincoln Park"], answer: "Lincoln Park", explanation: "Lincoln Park contains both Lincoln Park Zoo and the Chicago History Museum." },
+      { id: 47, category: 'landmarks', question: "Chicago Police Headquarters/Public Safety Headquarters is located on what street?", options: ["Clark St", "Western Ave", "State St", "Michigan Ave"], answer: "Michigan Ave", explanation: "Chicago Police Department Headquarters is listed in the packet on South Michigan Avenue." },
+      { id: 48, category: 'landmarks', question: "The Greyhound Bus Station is closest to:", options: ["Canal and Congress", "Harrison and Desplaines", "Division and Halsted", "Lake Shore Drive and Balbo"], answer: "Harrison and Desplaines", explanation: "Greyhound Bus Station is again identified as Harrison and Desplaines." },
+      { id: 49, category: 'geography', question: "What street runs in a similar direction to the I-94 West, towards Wisconsin?", options: ["Madison Ave", "Cicero Ave", "Roosevelt Rd", "Archer Ave"], answer: "Cicero Ave", explanation: "For your packet’s geography practice, Cicero Avenue is used as the street most similar in direction to I-94 west toward Wisconsin." },
+      { id: 50, category: 'geography', question: "What expressways should you take from downtown Chicago towards Aurora?", options: ["I-90 to I-294", "I-290 to I-88", "I-90 to I-55", "I-94 to I-80"], answer: "I-290 to I-88", explanation: "The memorized route toward Aurora is I-290 to I-88." },
+      { id: 51, category: 'landmarks', question: "The Metropolitan Correctional Center Jail is located nearest to:", options: ["North + Clark", "26th + California", "Van Buren + Clark", "Michigan + Monroe"], answer: "Van Buren + Clark", explanation: "The packet lists the Metropolitan Correctional Center at 71 W. Van Buren, near Van Buren and Clark." },
+
+      { id: 52, category: 'rules', question: "A public chauffeur may deny service to a passenger if their animal turns out to be an Emotional Support Animal rather than a Service Animal.", options: ["True", "False"], answer: "True", explanation: "Service animals are protected. Emotional support animals are not treated the same way for this exam rule." },
+      { id: 53, category: 'rules', question: "Where must a public chauffeur display his or her public chauffeur license card while on duty?", options: ["No display rule exists", "It must be kept in the glove compartment", "It must be displayed at all times in a visible place", "It only needs to be shown when asked by a passenger"], answer: "It must be displayed at all times in a visible place", explanation: "The chauffeur license card must be visible while on duty." },
+      { id: 54, category: 'rules', question: "What should a public chauffeur do if his or her public chauffeur license card is lost or stolen?", options: ["Do nothing until renewal", "Report it to CPD and obtain a police report to get a duplicate", "Only tell the vehicle owner", "Wait 60 days and reapply"], answer: "Report it to CPD and obtain a police report to get a duplicate", explanation: "Lost or stolen license cards must be reported, and a police report is required to obtain a duplicate." },
+      { id: 55, category: 'rules', question: "The BACP Dept. must be notified of a public chauffeur's home address change within how many days?", options: ["10 days", "30 days", "60 days", "90 days"], answer: "30 days", explanation: "Address changes must be reported to BACP within 30 days." },
+      { id: 56, category: 'rules', question: "The Department of Business Affairs and Consumer Protection allows a public chauffeur to use a Post Office Box as his/her residential address.", options: ["True", "False"], answer: "False", explanation: "A P.O. Box is not allowed as the chauffeur’s residential address." },
+      { id: 57, category: 'rules', question: "If a public chauffeur changes his/her name, he or she must notify BACP within 30 days and provide documentation of the change.", options: ["True", "False"], answer: "True", explanation: "Name changes must be reported within 30 days with supporting documents." },
+      { id: 58, category: 'rules', question: "Both restricted chauffeurs (limousine drivers) and non-restricted chauffeurs (taxi drivers) are allowed to pick up street hail and use cab stands.", options: ["True", "False"], answer: "False", explanation: "Only licensed taxis may respond to street hails and use cab stands. Limousines cannot." },
+      { id: 59, category: 'rules', question: "A public chauffeur who has leased a public passenger vehicle is allowed to sub-lease the vehicle to other public chauffeurs during the term of the lease.", options: ["True", "False"], answer: "False", explanation: "Sub-leasing a leased public passenger vehicle is not allowed under the rule." },
+      { id: 60, category: 'rules', question: "What route should a public chauffeur take when driving a passenger to his or her destination?", options: ["Any scenic route", "The most direct route", "The cheapest toll route only", "Whatever the GPS says, even if longer"], answer: "The most direct route", explanation: "The chauffeur must use the most direct route unless the passenger agrees otherwise." },
+      { id: 61, category: 'rules', question: "If a public chauffeur wants to use a route that is not the most direct route to a destination, he or she must obtain verbal permission from the passenger.", options: ["True", "False"], answer: "True", explanation: "A longer or different route requires the passenger’s verbal permission." },
+      { id: 62, category: 'rules', question: "If a public chauffeur needs to consult a map or GPS to find the most direct route, the chauffeur may actively interact with it while driving after the trip has started.", options: ["True", "False"], answer: "False", explanation: "The chauffeur should not actively interact with maps or GPS while driving." },
+      { id: 63, category: 'rules', question: "A public chauffeur is not allowed to transport a passenger to a destination other than the destination requested by the passenger.", options: ["True", "False"], answer: "True", explanation: "The chauffeur must transport the passenger to the destination requested by the passenger." },
+      { id: 64, category: 'rules', question: "A public chauffeur is not allowed to use a hand-held mobile phone to talk or text while driving.", options: ["True", "False"], answer: "True", explanation: "Using a hand-held phone to talk or text while driving is prohibited." },
+      { id: 65, category: 'rules', question: "Before a Public Chauffeur's License will be issued, which condition must be met?", options: ["At least 21 and possess an Illinois driver's license", "Pass a written examination approved by the Commissioner", "Undergo a fingerprint-based background check", "All of the above"], answer: "All of the above", explanation: "All listed conditions must be met before the license is issued." },
+      { id: 66, category: 'rules', question: "How early can a Public Chauffeur renew their license?", options: ["30 days", "60 days", "15 days", "90 days"], answer: "60 days", explanation: "The packet states that a chauffeur can renew up to 60 days before expiration." },
+      { id: 67, category: 'rules', question: "When a public chauffeur is accused of a violation, he or she is entitled to:", options: ["Be represented by a lawyer of his/her own choosing", "Request a hearing in writing to BACP", "Present evidence to refute the charge", "All of the above"], answer: "All of the above", explanation: "The chauffeur has due-process rights, including counsel, written hearing request, and presenting evidence." },
+      { id: 68, category: 'rules', question: "When is it allowed for a passenger to drink alcoholic beverages in the public chauffeur vehicle?", options: ["In any vehicle if the passenger notifies the driver", "In any vehicle if the passenger isn't intoxicated", "It is prohibited to drink inside of a limousine", "It is allowed in a limousine that has a divider between the passengers and the driver"], answer: "It is allowed in a limousine that has a divider between the passengers and the driver", explanation: "For this exam, the allowed situation is a limousine with a divider between passengers and the driver." },
+      { id: 69, category: 'rules', question: "Which statement is true about Chauffeur License Renewal?", options: ["If a license lapses more than 12 months, the driver must apply as a new applicant", "If a license lapses within 24 months, only a test is needed", "Any license within 24 months can renew with motor vehicle record only", "There is no lapse rule"], answer: "If a license lapses more than 12 months, the driver must apply as a new applicant", explanation: "If renewal is not completed within 12 months after expiration, the chauffeur must apply again as a new applicant." },
+      { id: 70, category: 'rules', question: "If a public chauffeur is notified by BACP that the chauffeur's license or state driver's license is suspended or revoked, what must the chauffeur do regarding the public chauffeur's license?", options: ["Keep driving until the card expires", "Surrender the licensed card upon request to authorized personnel", "Place it in the glove compartment", "Report only to the vehicle owner"], answer: "Surrender the licensed card upon request to authorized personnel", explanation: "The chauffeur must surrender the license card when required by authorized personnel." },
+      { id: 71, category: 'rules', question: "If a public chauffeur were to forge or alter a license, license application, airport fast lane ticket or related document, the offense would be considered an aggravated offense.", options: ["True", "False"], answer: "True", explanation: "Forging or altering these documents is treated as an aggravated offense." },
+      { id: 72, category: 'rules', question: "Under the Chicago Human Rights Ordinance, discrimination against a passenger or prospective passenger is considered an aggravated offense.", options: ["True", "False"], answer: "True", explanation: "Passenger discrimination is an aggravated offense under the rules." },
+      { id: 73, category: 'rules', question: "While your City of Chicago Public Chauffeur license is under suspension, you are:", options: ["Required to appeal to the Illinois Secretary of State to continue driving", "Permitted to operate only with the vehicle owner's permission", "Not permitted to operate a public passenger vehicle as a public passenger vehicle", "Permitted to operate except during rush hour"], answer: "Not permitted to operate a public passenger vehicle as a public passenger vehicle", explanation: "A suspended public chauffeur license means you may not operate as a public chauffeur." },
+      { id: 74, category: 'rules', question: "Refusal of service to any person with a Service Animal is allowed under which circumstance?", options: ["If the chauffeur is allergic", "If the owner cannot provide papers", "If the animal does not meet size requirements", "Refusal of service to a person with a Service Animal is prohibited"], answer: "Refusal of service to a person with a Service Animal is prohibited", explanation: "Service animals must be accepted. Allergies, paperwork, and size are not valid reasons to refuse." },
+      { id: 75, category: 'rules', question: "Service Animals and Emotional Support dogs are both covered by the ADA.", options: ["True", "False"], answer: "False", explanation: "For this exam, emotional support animals are not treated the same as service animals." },
+      { id: 76, category: 'rules', question: "As a Public Chauffeur, you are allowed to deny service to a person with a Service Animal.", options: ["True", "False"], answer: "False", explanation: "A chauffeur may not deny service because a passenger has a service animal." },
+      { id: 77, category: 'rules', question: "Service Animals include Emotional Therapy Dogs and Guard Dogs.", options: ["True", "False"], answer: "False", explanation: "Service animals are not defined by emotional support or guard functions in this exam context." },
+      { id: 78, category: 'rules', question: "A public chauffeur is allowed to ask what type of service animal the passenger's pet is, in order to deny service if the passenger cannot provide sufficient proof.", options: ["True", "False"], answer: "False", explanation: "The packet warns chauffeurs not to prepare service-animal questions for the purpose of denying service." },
+      { id: 79, category: 'rules', question: "What are some penalties the City of Chicago could impose for a first-time refusal of service to a person with a Service Animal?", options: ["$200 fine and up to 15-day suspension", "$500 fine and 29-day suspension", "Indefinite revocation", "No penalty"], answer: "$200 fine and up to 15-day suspension", explanation: "The packet states a first offense can bring a $200 fine and up to a 15-day suspension." },
+      { id: 80, category: 'rules', question: "Any public chauffeur is allowed to begin driving a Medical Transportation Vehicle when he or she feels ready; no training is required.", options: ["True", "False"], answer: "False", explanation: "Special vehicle types such as medical transportation require proper qualifications and training." },
+      { id: 81, category: 'rules', question: "Which of the following may lawfully be displayed in a public passenger vehicle?", options: ["No Smoking sign", "Religious objects", "Family photographs", "Political signs"], answer: "No Smoking sign", explanation: "The permitted display from the listed options is the No Smoking sign." },
+      { id: 82, category: 'rules', question: "Public Chauffeurs can enter clubs, hotels, airports, or other businesses in order to solicit patronage and arrange trips with potential customers.", options: ["True", "False"], answer: "False", explanation: "Soliciting customers in that way is not allowed." },
+      { id: 83, category: 'rules', question: "Public Chauffeurs can enter airport baggage claim terminals as part of an arranged meet-and-greet service for a passenger.", options: ["True", "False"], answer: "True", explanation: "An arranged meet-and-greet service is the exception recognized in your packet." },
+      { id: 84, category: 'rules', question: "A professional public chauffeur should be able to offer suggestions on things to do in the city, exceed expectations, and keep everyone safe through defensive driving.", options: ["True", "False"], answer: "True", explanation: "Professionalism in the packet includes city knowledge, customer service, and safe driving." },
+
+      { id: 85, category: 'safe_driving', question: "When driving next to a bicyclist, how much space must a driver leave between the car and the side of the bicyclist?", options: ["1 foot", "3 feet", "8 feet"], answer: "3 feet", explanation: "Chicago safe-driving guidance says drivers should leave at least 3 feet when passing a bicyclist." },
+      { id: 86, category: 'safe_driving', question: "Standing or parking in a bicycle lane is acceptable as long as the car doesn't block the lane for more than 5 minutes.", options: ["True", "False"], answer: "False", explanation: "The packet says motorists cannot park, stop, or drive in bike lanes." },
+      { id: 87, category: 'safe_driving', question: "Unless otherwise posted, what is the speed limit on streets around Chicago?", options: ["25 mph", "30 mph", "40 mph"], answer: "30 mph", explanation: "The CDOT/Chicago material in your packet states the citywide speed limit is 30 mph unless posted otherwise." },
+      { id: 88, category: 'safe_driving', question: "When a pedestrian is crossing a street at an unmarked crosswalk, a driver should yield the right-of-way to the pedestrian.", options: ["True", "False"], answer: "True", explanation: "Drivers must stop for pedestrians in marked and unmarked crosswalks." },
+      { id: 89, category: 'safe_driving', question: "Blocking an intersection or crosswalk due to heavy traffic is permitted during rush hour periods.", options: ["True", "False"], answer: "False", explanation: "The packet says motorists must leave intersections and crosswalks clear." },
+      { id: 90, category: 'safe_driving', question: "You may drop off a passenger in a no-standing / no-parking zone, as long as you enter and exit quickly.", options: ["True", "False"], answer: "False", explanation: "The test material treats this as not allowed. Passengers should be dropped off as close to the curb as possible in a legal area." },
+      { id: 91, category: 'safe_driving', question: "A person struck by a driver traveling 40 MPH only has a 20% chance of surviving the crash.", options: ["True", "False"], answer: "True", explanation: "The safety pamphlet in your packet highlights the severe survival drop at 40 mph." },
+      { id: 92, category: 'safe_driving', question: "When a public chauffeur or passenger opens a door into the path of a bicyclist, the owner of the vehicle could be fined up to $1,000.", options: ["True", "False"], answer: "True", explanation: "The packet’s doored-cyclist safety note mentions fines up to $1,000." },
+      { id: 93, category: 'safe_driving', question: "When preparing to make a right turn across a bicycle lane located to your right, what should you do?", options: ["Check your mirrors and right-side blind spot to make sure no cyclist is riding on your right side before making your turn", "Expect the bicyclist to slow down and yield to you", "Speed up to make your right turn before the cyclist"], answer: "Check your mirrors and right-side blind spot to make sure no cyclist is riding on your right side before making your turn", explanation: "Drivers must look right and check blind spots before turning across a bike lane." },
+      { id: 94, category: 'safe_driving', question: "Where should a taxi/limo driver drop off passengers?", options: ["In the traffic lane by double-parking", "As close to the curb as possible", "Anywhere near the intersection"], answer: "As close to the curb as possible", explanation: "The packet clearly says chauffeurs should drop passengers as close to the curb as possible." },
+      { id: 95, category: 'safe_driving', question: "When dealing with someone who has difficulty speaking, what is the best approach?", options: ["Correct their speech mistakes quickly", "Finish their sentences for them", "Ask short questions that require short answers", "Pretend to understand"], answer: "Ask short questions that require short answers", explanation: "The customer service/disability section says to reduce questions and use short answers." },
+      { id: 96, category: 'safe_driving', question: "A public chauffeur is allowed to use a hands-free electronic device that is essential to servicing passengers, such as GPS or dispatching equipment, as long as it does not contribute to distracted driving.", options: ["True", "False"], answer: "True", explanation: "Hands-free devices needed for service may be used if they do not create distracted driving." },
+      { id: 97, category: 'safe_driving', question: "A public chauffeur must ensure that the interior of his vehicle is free of unpleasant or noxious odors.", options: ["True", "False"], answer: "True", explanation: "Vehicle cleanliness includes keeping the interior free from unpleasant or noxious odors." },
+      { id: 98, category: 'safe_driving', question: "When is a licensed public chauffeur required to surrender their license?", options: ["Never", "Whenever they take a leave of absence", "Only on holidays", "Every 3 months"], answer: "Whenever they take a leave of absence", explanation: "The rules summary states the chauffeur must surrender the license during a leave of absence." },
+      { id: 99, category: 'safe_driving', question: "A public chauffeur must keep the interior of their limo free from dirt, grease, oil, or anything else that might damage a passenger's clothing or possessions.", options: ["True", "False"], answer: "True", explanation: "Vehicle interiors must be clean and not damage passengers or their property." },
+
+      { id: 100, category: 'hotels', question: "What hotel is located at Monroe / State?", options: ["Palmer House Hilton", "The Drake", "Hyatt Regency Chicago", "Ambassador Gold Coast Hotel"], answer: "Palmer House Hilton", explanation: "Palmer House Hilton is memorized as State and Monroe." },
+      { id: 101, category: 'hotels', question: "What hotel is at 1301 N State Pkwy?", options: ["Ambassador Gold Coast Hotel", "Dana Hotel and Spa", "Whitehall Hotel", "Gwen Hotel"], answer: "Ambassador Gold Coast Hotel", explanation: "Ambassador Gold Coast Hotel is listed at 1301 N State Parkway." },
+      { id: 102, category: 'hotels', question: "The Drake is located at:", options: ["Michigan & Walton", "Michigan & Huron", "Wacker & Michigan", "State & Washington"], answer: "Michigan & Walton", explanation: "The Drake is taught as Michigan and Walton." },
+      { id: 103, category: 'hotels', question: "Hyatt Regency Chicago is closest to:", options: ["Wacker & Michigan", "Adams & LaSalle", "Superior & Michigan", "Ohio & Fairbanks"], answer: "Wacker & Michigan", explanation: "Hyatt Regency Chicago is at East Wacker, closest to Wacker and Michigan." },
+      { id: 104, category: 'hotels', question: "InterContinental Chicago Magnificent Mile is on what major avenue?", options: ["State Avenue", "Michigan Avenue", "LaSalle Avenue", "Wacker Avenue"], answer: "Michigan Avenue", explanation: "InterContinental Chicago Magnificent Mile is on North Michigan Avenue." },
+      { id: 105, category: 'hotels', question: "Hotel Allegro is closest to:", options: ["Randolph & Wells", "State & Monroe", "Adams & LaSalle", "Michigan & Balbo"], answer: "Randolph & Wells", explanation: "Hotel Allegro is listed at 171 W Randolph, near Randolph and Wells." },
+      { id: 106, category: 'hotels', question: "Which hotel is closest to Ohio & Fairbanks?", options: ["DoubleTree by Hilton Chicago - Magnificent Mile", "W Chicago Lakeshore", "Swissotel Chicago", "Ritz Carlton"], answer: "DoubleTree by Hilton Chicago - Magnificent Mile", explanation: "The DoubleTree Magnificent Mile is memorized as Ohio and Fairbanks." },
+      { id: 107, category: 'hotels', question: "Which hotel is closest to Michigan & Huron?", options: ["Warwick Allerton", "The Drake", "The Peninsula Chicago", "Fairmont Chicago"], answer: "Warwick Allerton", explanation: "Warwick Allerton is memorized as Michigan and Huron." },
+      { id: 108, category: 'hotels', question: "What hotel is closest to Wabash and the Chicago River?", options: ["Trump International Hotel and Tower Chicago", "The Westin Chicago River North", "Swissotel Chicago", "Renaissance Chicago Downtown Hotel"], answer: "Trump International Hotel and Tower Chicago", explanation: "Trump International Hotel and Tower Chicago is listed as Wabash and the Chicago River." },
+      { id: 109, category: 'hotels', question: "Which hotel is at 1 W. Wacker Drive?", options: ["Renaissance Chicago Downtown Hotel", "Park Hyatt Chicago", "W Chicago City Center", "Hilton Chicago"], answer: "Renaissance Chicago Downtown Hotel", explanation: "Renaissance Chicago Downtown Hotel is at 1 W Wacker Drive." },
+      { id: 110, category: 'hotels', question: "Which hotel is at 172 W Adams Street?", options: ["W Chicago - City Center Hotel", "JW Marriott Chicago", "Club Quarters Central Loop", "Staypineapple Hotel"], answer: "W Chicago - City Center Hotel", explanation: "W Chicago - City Center is listed in the packet at 172 W Adams Street." },
+      { id: 111, category: 'hotels', question: "What hotel is only hotel to require airport tax stamp from public chauffeurs?", options: ["Chicago O'Hare Hilton", "Hilton Chicago", "Hyatt Regency McCormick Place", "Renaissance Chicago O'Hare Suites Hotel"], answer: "Chicago O'Hare Hilton", explanation: "The packet specifically notes Chicago O'Hare Hilton as the only hotel requiring airport tax stamp from public chauffeurs." },
+      { id: 112, category: 'hotels', question: "What hotel is at 520 S Michigan Ave and closest to Michigan and Ida B. Wells Drive?", options: ["Congress Plaza Hotel", "The Blackstone Hotel", "Chicago's Essex Inn", "Hilton Chicago"], answer: "Congress Plaza Hotel", explanation: "Congress Plaza Hotel is listed at 520 S Michigan Ave near Michigan and Ida B. Wells." },
+
+      { id: 113, category: 'universities', question: "Chicago State University is closest to:", options: ["95th & King Drive", "59th & Cottage Grove", "Jackson & Wabash", "Chicago & DuSable LSD"], answer: "95th & King Drive", explanation: "Chicago State University is memorized as 95th and King Drive." },
+      { id: 114, category: 'universities', question: "DePaul (Downtown) is closest to:", options: ["Jackson & Wabash", "Sheffield & Fullerton", "Bryn Mawr & St. Louis", "Halsted & Roosevelt"], answer: "Jackson & Wabash", explanation: "DePaul Downtown is memorized as Jackson and Wabash." },
+      { id: 115, category: 'universities', question: "DePaul (Lincoln Park) is closest to:", options: ["Sheffield & Fullerton", "Jackson & Wabash", "59th & Cottage Grove", "Chicago & DuSable LSD"], answer: "Sheffield & Fullerton", explanation: "DePaul Lincoln Park is memorized as Sheffield and Fullerton." },
+      { id: 116, category: 'universities', question: "Northwestern (Downtown) is closest to:", options: ["Chicago & DuSable LSD", "Michigan & Pearson", "Bryn Mawr & St. Louis", "Halsted & Roosevelt"], answer: "Chicago & DuSable LSD", explanation: "Northwestern Downtown is memorized as Chicago and DuSable Lake Shore Drive." },
+      { id: 117, category: 'universities', question: "Northeastern University is closest to:", options: ["Bryn Mawr & St. Louis", "95th & King Drive", "Halsted & Roosevelt", "59th & Cottage Grove"], answer: "Bryn Mawr & St. Louis", explanation: "Northeastern is listed near Bryn Mawr and St. Louis." },
+      { id: 118, category: 'universities', question: "University of Illinois in Chicago (UIC) is closest to:", options: ["Halsted & Roosevelt", "59th & Cottage Grove", "Chicago & DuSable LSD", "Sheffield & Fullerton"], answer: "Halsted & Roosevelt", explanation: "UIC is memorized as Halsted and Roosevelt." },
+      { id: 119, category: 'universities', question: "University of Chicago (UChicago) is closest to:", options: ["59th & Cottage Grove", "95th & King Drive", "Bryn Mawr & St. Louis", "Jackson & Wabash"], answer: "59th & Cottage Grove", explanation: "University of Chicago is memorized as 59th and Cottage Grove." },
+
+      { id: 120, category: 'landmarks', question: "What is Fairbanks Street called south of Grand Avenue?", options: ["Stetson", "Columbus", "Mies Van Der Rohe", "Lower Wacker"], answer: "Columbus", explanation: "The packet notes that Fairbanks becomes Columbus south of Grand." },
+      { id: 121, category: 'geography', question: "2818 W. Addison St. will be on the ______ side of the street.", options: ["North", "South", "East", "West"], answer: "North", explanation: "2818 is an even number, and on east-west streets even numbers are on the north side." },
+      { id: 122, category: 'geography', question: "What is an alternate route for the Edens?", options: ["Cicero Avenue", "Lake Shore Drive", "Western Avenue", "Pulaski Avenue"], answer: "Cicero Avenue", explanation: "For the exam packet, Cicero Avenue is used as an alternate route for the Edens." },
+      { id: 123, category: 'geography', question: "Chicago Avenue is 800 ____ from Madison Street.", options: ["North", "South", "East", "West"], answer: "North", explanation: "Chicago Avenue is 800 North on the grid." },
+      { id: 124, category: 'landmarks', question: "What park contains both a museum and a public zoo?", options: ["Lincoln Park", "Garfield Park", "Grant Park", "Humboldt Park"], answer: "Lincoln Park", explanation: "Lincoln Park contains Lincoln Park Zoo and the Chicago History Museum." },
+      { id: 125, category: 'landmarks', question: "What area is famous for Frank Lloyd Wright's architecture?", options: ["Oak Park", "Hyde Park", "Little Italy", "Greektown"], answer: "Oak Park", explanation: "Oak Park is well known for Frank Lloyd Wright architecture." },
+      { id: 126, category: 'geography', question: "Where does Grand Ave. become a diagonal street?", options: ["West of Western Avenue", "East of Michigan Avenue", "At State Street", "At Harlem Avenue"], answer: "West of Western Avenue", explanation: "The packet says Grand becomes a diagonal street west of Western Avenue." },
+      { id: 127, category: 'hotels', question: "What hotel is located at Monroe / State?", options: ["Palmer House Hilton", "Staypineapple Hotel", "Hilton Chicago", "Ambassador Gold Coast Hotel"], answer: "Palmer House Hilton", explanation: "Palmer House Hilton is at State and Monroe." },
+
+      { id: 128, category: 'hospitals', question: "Where is Illinois Masonic Hospital?", options: ["Addison & Clark", "Wellington & Lake Shore", "Broadway & Wellington", "Chicago & Michigan"], answer: "Broadway & Wellington", explanation: "Illinois Masonic is closest to Broadway and Wellington in this question set." },
+      { id: 151, category: 'hospitals', question: "Northwestern Memorial Hospital is closest to:", options: ["Chicago & Fairbanks", "26th & California", "Madison & Ashland", "Broadway & Wellington"], answer: "Chicago & Fairbanks", explanation: "Northwestern Memorial Hospital is in Streeterville near Chicago Avenue and Fairbanks." },
+      { id: 152, category: 'hospitals', question: "Rush University Medical Center is closest to:", options: ["Madison & Ashland", "Chicago & Fairbanks", "Broadway & Wellington", "59th & Cottage Grove"], answer: "Madison & Ashland", explanation: "Rush University Medical Center is on the Near West Side near Madison and Ashland." },
+      { id: 153, category: 'hospitals', question: "Stroger Hospital is closest to:", options: ["Harrison & Damen", "Chicago & Fairbanks", "26th & California", "Broadway & Wellington"], answer: "Harrison & Damen", explanation: "John H. Stroger Jr. Hospital is on the Near West Side near Harrison and Damen." },
+      { id: 154, category: 'hospitals', question: "University of Chicago Medical Center is closest to:", options: ["59th & Cottage Grove", "95th & King Drive", "Madison & Ashland", "Chicago & Fairbanks"], answer: "59th & Cottage Grove", explanation: "University of Chicago Medical Center is in Hyde Park and is commonly tied to the 59th and Cottage Grove area in this study set." },
+
+      { id: 129, category: 'districts', question: "What is a major cross street in Chinatown?", options: ["Wentworth", "Damen", "Wells", "Michigan"], answer: "Wentworth", explanation: "Chinatown is memorized as 22nd/Cermak and Wentworth. It is known for Chinese restaurants, shops, and cultural landmarks." },
+      { id: 130, category: 'landmarks', question: "Where is the Orchestra Hall?", options: ["Michigan & Adams", "Michigan & Monroe", "State & Lake", "Wacker & Monroe"], answer: "Michigan & Adams", explanation: "Chicago Symphony Orchestra Hall is listed at 220 S Michigan Ave, near Michigan and Adams." },
+      { id: 131, category: 'landmarks', question: "On what street will you find the Ogilvie Transportation Center?", options: ["Madison", "Canal", "Adams", "Wells"], answer: "Madison", explanation: "Ogilvie Transportation Center is listed at 500 W Madison Street." },
+      { id: 132, category: 'landmarks', question: "Amtrak leaves out of what railway station?", options: ["Ogilvie Transportation Center", "Union Station", "Dearborn Street Station", "LaSalle Street Station"], answer: "Union Station", explanation: "Amtrak trains depart from Union Station, not Ogilvie." },
+      { id: 133, category: 'geography', question: "What street separates Chicago East & West, and what street separates North & South?", options: ["State and Madison", "Wells and Madison", "State and Lake", "Clark and Randolph"], answer: "State and Madison", explanation: "State Street divides east/west and Madison Street divides north/south." },
+      { id: 134, category: 'districts', question: "What is a major intersection in Greektown?", options: ["Halsted & Adams", "Taylor & Racine", "Chicago & Western", "26th & Kedzie"], answer: "Halsted & Adams", explanation: "Greektown is memorized around Halsted and Adams. It is known for Greek restaurants, dining, and nightlife." },
+      { id: 135, category: 'districts', question: "What is a major intersection in Little Village?", options: ["26th & Kedzie", "Western & Devon", "22nd / Cermak & Wentworth", "Taylor & Racine"], answer: "26th & Kedzie", explanation: "Little Village is memorized as 26th and Kedzie. It is known for Mexican food, shopping, and Latino community culture." },
+      { id: 136, category: 'landmarks', question: "What street goes in all four cardinal directions and has an Upper & Lower Drive?", options: ["Wacker Drive", "Michigan Avenue", "State Street", "Canal Street"], answer: "Wacker Drive", explanation: "Wacker Drive has upper and lower levels and changes direction around downtown." },
+      { id: 137, category: 'geography', question: "Which of the following become one-way streets within the Downtown Loop area?", options: ["Washington and Randolph", "Michigan and Wacker", "Clark and Wells", "Canal and Clinton"], answer: "Washington and Randolph", explanation: "In the Loop, Washington and Randolph are commonly memorized as one-way streets." },
+      { id: 138, category: 'geography', question: "What are the four boundaries of the Downtown Loop?", options: ["Wacker, Michigan, Roosevelt, Canal", "Lake, Wabash, Congress, Halsted", "Lake, Wabash, Van Buren, Wells", "Lake, Michigan, Roosevelt, State"], answer: "Lake, Wabash, Van Buren, Wells", explanation: "The Loop boundaries are Lake on the north, Wabash on the east, Van Buren on the south, and Wells on the west." },
+      { id: 139, category: 'districts', question: "What is a major intersection in Little Italy?", options: ["Taylor & Racine", "Halsted & Adams", "Chicago & Western", "Western & Devon"], answer: "Taylor & Racine", explanation: "Little Italy is memorized as Taylor and Racine. It is known for Italian history, restaurants, and its location near UIC." },
+      { id: 140, category: 'districts', question: "What is a major intersection in Ukrainian Village?", options: ["Chicago & Western", "Taylor & Racine", "Halsted & Adams", "26th & Kedzie"], answer: "Chicago & Western", explanation: "Ukrainian Village is linked in the packet to Chicago and Western. It is known for Ukrainian heritage, churches, restaurants, and neighborhood character." },
+      { id: 141, category: 'districts', question: "What is a major intersection in Little India?", options: ["Western & Devon", "Halsted & Adams", "Clark & Addison", "Cermak & Wentworth"], answer: "Western & Devon", explanation: "Little India is memorized as Western and Devon. It is known for Indian and South Asian restaurants, grocery stores, and shops." },
+      { id: 142, category: 'landmarks', question: "What intersection is Aon Center closest to?", options: ["Randolph & Columbus", "Michigan & Monroe", "Jackson & LaSalle", "Wacker & Monroe"], answer: "Randolph & Columbus", explanation: "Aon Center is listed at 200 E Randolph, closest to Randolph and Columbus." },
+      { id: 143, category: 'landmarks', question: "Chicago Theater is closest to:", options: ["State & Lake", "Michigan & Monroe", "Clark & Washington", "Madison & Canal"], answer: "State & Lake", explanation: "Chicago Theatre is listed at 175 N State, near State and Lake." },
+      { id: 144, category: 'landmarks', question: "Civic Opera House is closest to:", options: ["Wacker & Madison", "Jackson & Wacker", "Canal & Adams", "Michigan & Adams"], answer: "Wacker & Madison", explanation: "Civic Opera House is listed at 20 N Wacker, near Wacker and Madison." },
+      { id: 145, category: 'landmarks', question: "Cook County Jail is closest to:", options: ["26th & California", "Van Buren & Clark", "35th & Shields", "North & Clark"], answer: "26th & California", explanation: "Cook County Jail is listed in the packet at 2700 S California, near 26th and California." },
+      { id: 146, category: 'landmarks', question: "Dearborn Street Station is located at:", options: ["47 W. Polk St", "210 S. Canal St", "500 W. Madison St", "630 W. Harrison"], answer: "47 W. Polk St", explanation: "Dearborn Street Station is listed at 47 W Polk Street." },
+      { id: 147, category: 'landmarks', question: "Union Station is closest to:", options: ["Canal & Adams", "Madison & Canal", "Harrison & Desplaines", "Jackson & Wacker"], answer: "Canal & Adams", explanation: "Union Station is memorized as Canal and Adams." },
+      { id: 148, category: 'landmarks', question: "United Center is closest to:", options: ["Damen & Madison", "Clark & Addison", "35th & Shields", "Michigan & Delaware"], answer: "Damen & Madison", explanation: "United Center is listed at 1901 W Madison, near Damen and Madison." },
+      { id: 149, category: 'landmarks', question: "Wrigley Field is closest to:", options: ["Addison & Clark", "Madison & Damen", "North & Clark", "Chicago & DuSable LSD"], answer: "Addison & Clark", explanation: "Wrigley Field is listed at 1060 W Addison, near Addison and Clark." },
+      { id: 150, category: 'landmarks', question: "Willis Tower is closest to:", options: ["Jackson & Wacker", "Wacker & Monroe", "Wacker & Madison", "Canal & Adams"], answer: "Jackson & Wacker", explanation: "Willis Tower is listed at 233 S Wacker, closest to Jackson and Wacker." },
+      { id: 155, category: 'hotels', question: "Hilton Chicago is closest to:", options: ["Michigan & 8th", "State & Monroe", "Superior & Rush", "Ohio & Fairbanks"], answer: "Michigan & 8th", explanation: "Hilton Chicago is commonly associated with South Michigan Avenue near 8th Street." },
+      { id: 156, category: 'hotels', question: "Sheraton Grand Chicago is closest to:", options: ["River East area", "Michigan & Oak", "Michigan & 8th", "Superior & Rush"], answer: "River East area", explanation: "Sheraton Grand Chicago is located in the River East area near the Chicago River." },
+      { id: 157, category: 'hotels', question: "Four Seasons Hotel Chicago is located at:", options: ["120 E Delaware", "17 E Monroe", "1 W Wacker Drive", "172 W Adams Street"], answer: "120 E Delaware", explanation: "Four Seasons Hotel Chicago is associated with 120 East Delaware Place." },
+      { id: 158, category: 'hotels', question: "Westin Michigan Avenue is closest to:", options: ["Michigan & Delaware", "Michigan & 8th", "Superior & Rush", "State & Monroe"], answer: "Michigan & Delaware", explanation: "The Westin Michigan Avenue is associated with North Michigan Avenue and Delaware Place." },
+      { id: 159, category: 'hotels', question: "Peninsula Chicago is closest to:", options: ["Superior & Rush", "Michigan & Oak", "Wacker & Stetson", "River East area"], answer: "Superior & Rush", explanation: "The Peninsula Chicago is commonly associated with Superior Street and Rush Street." },
+      { id: 160, category: 'hotels', question: "W Chicago Lakeshore is closest to:", options: ["Near Navy Pier", "Michigan & 8th", "State & Monroe", "Michigan & Delaware"], answer: "Near Navy Pier", explanation: "W Chicago Lakeshore is located near Navy Pier and Lake Shore Drive." }
+    ];
+
+    let selectedQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = {};
+    let timerSeconds = 0;
+    let timerHandle = null;
+    let quizStartedAt = null;
+    let quizEndedAt = null;
+    let audioContext = null;
+
+    function updateThemeButton() {
+      const label = document.body.classList.contains("dark-mode") ? "☀️ Light Mode" : "🌙 Dark Mode";
+      document.querySelectorAll("[data-theme-toggle]").forEach(btn => {
+        btn.innerText = label;
+      });
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem("theme", document.body.classList.contains("dark-mode") ? "dark" : "light");
+      updateThemeButton();
+    }
+
+    window.onload = function () {
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+      updateThemeButton();
+    };
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function getFilteredQuestionBank() {
+      const category = document.getElementById("category").value;
+      if (category === "all") return questionBank;
+      return questionBank.filter(q => q.category === category);
+    }
+
+    function inferType(question) {
+      if (
+        Array.isArray(question.options) &&
+        question.options.length === 2 &&
+        question.options.includes("True") &&
+        question.options.includes("False")
+      ) {
+        return "true_false";
+      }
+      return "multiple_choice";
+    }
+
+    function startQuiz() {
+      const filteredBank = getFilteredQuestionBank();
+      const countInput = parseInt(document.getElementById("questionCount").value, 10);
+      const minutesInput = parseInt(document.getElementById("minutes").value, 10);
+      const questionMode = document.getElementById("questionMode").value;
+
+      if (filteredBank.length === 0) {
+        alert("No questions found for this category.");
+        return;
+      }
+
+      const count = questionMode === "all"
+        ? filteredBank.length
+        : Math.max(1, Math.min(countInput || 25, filteredBank.length));
+
+      timerSeconds = Math.max(1, minutesInput || 25) * 60;
+
+      selectedQuestions = shuffle(filteredBank).slice(0, count).map(q => ({
+        ...q,
+        type: q.type || inferType(q),
+        options: shuffle(q.options)
+      }));
+
+      currentIndex = 0;
+      userAnswers = {};
+      quizStartedAt = new Date();
+      quizEndedAt = null;
+
+      document.getElementById("setupScreen").classList.add("hidden");
+      document.getElementById("quizScreen").classList.remove("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        timerSeconds--;
+        updateTopBar();
+        if (timerSeconds <= 0) submitQuiz();
+      }, 1000);
+
+      renderQuestion();
+      updateTopBar();
+    }
+
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function prettifyCategory(category) {
+      const mapping = {
+        geography: "Geography",
+        rules: "Rules / ADA",
+        hotels: "Hotels",
+        landmarks: "Landmarks",
+        hospitals: "Hospitals",
+        universities: "Universities",
+        safe_driving: "Safe Driving",
+        districts: "Districts / Neighborhoods"
+      };
+      return mapping[category] || category;
+    }
+
+    function prettifyType(type) {
+      return type === "true_false" ? "True / False" : "Multiple Choice";
+    }
+
+    function updateTopBar() {
+      document.getElementById("progressBadge").innerText =
+        `Question ${currentIndex + 1} / ${selectedQuestions.length}`;
+      document.getElementById("answeredBadge").innerText =
+        `Answered: ${Object.keys(userAnswers).length}`;
+      document.getElementById("timerBadge").innerText =
+        `Time: ${formatTime(Math.max(0, timerSeconds))}`;
+    }
+
+    function playTone(isCorrect) {
+      try {
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        if (isCorrect) {
+          oscillator.type = "square";
+          oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.15);
+        } else {
+          oscillator.type = "sine";
+          oscillator.frequency.setValueAtTime(950, audioContext.currentTime);
+          oscillator.frequency.exponentialRampToValueAtTime(120, audioContext.currentTime + 0.2);
+        }
+
+        gainNode.gain.setValueAtTime(0.001, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.18, audioContext.currentTime + 0.01);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.25);
+
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.25);
+      } catch (error) {
+        console.error("Audio playback failed:", error);
+      }
+    }
+
+    function selectAnswer(questionId, option) {
+      const q = selectedQuestions.find(item => item.id === questionId);
+      userAnswers[questionId] = option;
+
+      if (document.getElementById("mode").value === "practice" && q) {
+        playTone(option === q.answer);
+      }
+
+      updateTopBar();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = selectedQuestions[currentIndex];
+      const mode = document.getElementById("mode").value;
+      const savedAnswer = userAnswers[q.id];
+
+      document.getElementById("questionNumber").innerText = `Question ID: ${q.id}`;
+      document.getElementById("questionText").innerText = q.question;
+      document.getElementById("categoryPill").innerText = prettifyCategory(q.category);
+      document.getElementById("typePill").innerText = prettifyType(q.type || inferType(q));
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      q.options.forEach(option => {
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const isAnswered = savedAnswer !== undefined;
+        const isSelected = savedAnswer === option;
+        const isCorrectOption = option === q.answer;
+
+        if (mode === "practice" && isAnswered) {
+          label.classList.add("locked");
+          if (isCorrectOption) label.classList.add("correct-option");
+          if (isSelected && !isCorrectOption) label.classList.add("wrong-option");
+        }
+
+        const checked = isSelected ? "checked" : "";
+        const disabled = mode === "practice" && isAnswered ? "disabled" : "";
+
+        label.innerHTML = `
+          <input type="radio" name="answer" value="${escapeHtml(option)}" ${checked} ${disabled}>
+          ${escapeHtml(option)}
+        `;
+
+        const input = label.querySelector("input");
+        input.addEventListener("change", () => selectAnswer(q.id, option));
+        container.appendChild(label);
+      });
+
+      renderFeedback(q, savedAnswer, mode);
+      updateTopBar();
+    }
+
+    function getExplanation(question) {
+
+
+      const answer = question.answer;
+
+      const detailedById = {
+        1: `Chicago O'Hare Hilton is the correct answer because it is the only hotel physically located on O'Hare Airport grounds. The other choices may be hotels or hotel brands, but they are not the one recognized in the exam material as being on airport property itself.`,
+
+        2: `The John Hancock Building is associated with North Michigan Avenue and Delaware Place. On this exam, you should memorize it as Michigan & Delaware. This helps separate it from other Michigan Avenue landmarks like the Wrigley Building or Tribune Tower.`,
+
+        3: `The Ronald Reagan Tollway, I-88, connects from the Eisenhower Expressway, I-290, when traveling west out of the Chicago area toward places like Aurora and the western suburbs. This is why I-290 is the correct feeder route.`,
+
+        4: `Chicago City Hall is located at 121 N. LaSalle Street, which places it at LaSalle and Washington. On the exam, focus on the major intersection rather than the exact street number unless the address is specifically asked.`,
+
+        5: `The Griffin Museum of Science and Industry is located in Hyde Park and is tied to 57th Street and Lake Shore Drive in the packet. This is a key South Side landmark and should not be confused with museums closer to downtown or Museum Campus.`,
+
+        6: `Chicago Heights is south of Chicago. This is one of the suburb-direction questions, so the goal is to remember the suburb’s general position relative to the city rather than an exact route.`,
+
+        7: `From downtown Chicago, Oak Brook is reached by taking the Eisenhower Expressway, I-290, west. This is one of the classic west-suburb routing questions in the chauffeur exam material.`,
+
+        8: `Bedford Park lies southwest of Chicago. These direction questions test your mental map of nearby suburbs, so try grouping suburbs by north, west, southwest, and south.`,
+
+        9: `State and Madison are the most important reference streets in Chicago’s grid. State Street divides east from west, and Madison Street divides north from south. This intersection is the zero point used for Chicago address numbering.`,
+
+        10: `Western Avenue is 2400 West. A good memory pattern is: Halsted = 800 W, Ashland = 1600 W, Western = 2400 W, Kedzie = 3200 W, Pulaski = 4000 W, Cicero = 4800 W.`,
+
+        11: `McCormick Place is tied to 23rd Street and Lake Shore Drive in the exam packet. It is the big convention center on the Near South Side and should not be confused with Museum Campus landmarks farther north.`,
+
+        12: `Roosevelt Road is 1200 South on the Chicago grid. This is one of the most important grid numbers to memorize because Roosevelt is a major east-west street used often in route questions.`,
+
+        13: `Irving Park Road is 4000 North. It is a key east-west street on the North Side and is commonly used in grid memorization questions.`,
+
+        14: `Elston and Clybourn are both diagonal streets, which makes them unusual compared with standard grid streets. North Avenue is a normal east-west street, so any option pairing it as a diagonal is incorrect.`,
+
+        15: `UIC is the correct answer because the University of Illinois Chicago campus is centered around Halsted and Roosevelt. The question is testing whether you connect Roosevelt Road with UIC rather than with far north or far south universities.`,
+
+        16: `22nd Street is also called Cermak Road. This is one of the classic Chicago “same street, different name” items that often appears on geography exams.`,
+
+        17: `Lincoln Park Zoo is most strongly associated with North Clark Street in the study material. When memorizing it, connect Lincoln Park Zoo with the Lincoln Park / Clark / Fullerton area.`,
+
+        18: `Clybourn runs northwest from the Division area. This is another diagonal-street orientation question, so focus on its general direction rather than exact block-by-block travel.`,
+
+        19: `Stroger Hospital and Rush University Medical Center are the hospitals most closely associated with the Eisenhower Expressway, I-290. This is because both are located on the Near West Side close to that route.`,
+
+        20: `Halsted is west of Wabash because Halsted is far to the west side of the city grid, while Wabash is a downtown street east of State. This type of question tests relative east-west street position.`,
+
+        21: `Wabash is east of LaSalle. In downtown order, LaSalle lies west of State, while Wabash lies east of State, so Wabash is clearly farther east than LaSalle.`,
+
+        22: `LaSalle is treated as a two-way street in the Loop in the exam material. For one-way Loop street questions, you should memorize the specific streets rather than guessing from normal traffic patterns.`,
+
+        23: `The Adler Planetarium sits on Solidarity Drive off Lake Shore Drive on Museum Campus. This makes Solidarity Drive and Lake Shore Drive the correct location pair.`,
+
+        24: `Dearborn is memorized as one-way northbound in the Loop. Loop one-way questions are frequent on chauffeur exams, so it helps to memorize the small group of major one-way streets together.`,
+
+        25: `The Magnificent Mile runs along North Michigan Avenue and ends at the Chicago River on the south side. This distinguishes it from the rest of Michigan Avenue farther south.`,
+
+        26: `The Greyhound Bus Station is near Harrison and Desplaines. In the packet it is tied to 630 W Harrison, so that nearby intersection is the correct choice.`,
+
+        27: `For this exam packet, Lower Wacker is memorized as beginning at Lake Shore Drive and ending near Ida B. Wells. Even if road structures change over time, use the packet’s tested answer.`,
+
+        28: `The memorized direct route from O'Hare to Evanston is I-294 with the Dempster exit eastbound. This is a route-style exam question, so use the packet answer even if you know alternate real-world routes.`,
+
+        29: `The O'Hare commercial staging lot is associated with Bessie Coleman Drive in the study material. This is one of the airport-specific memorization points for chauffeur testing.`,
+
+        30: `Daley Center is at 50 W Washington, making Clark and Washington the closest listed intersection. This is a downtown civic landmark you should connect with City Hall and nearby government buildings.`,
+
+        31: `The Midway commercial staging lot is memorized as 55th and Kilpatrick. This is another airport operations fact that appears directly in chauffeur exam prep.`,
+
+        32: `The Chicago Hotel Collection Mag Mile, also known in the packet as MileNorthHotel, is tied to Superior and Michigan. The exam often uses the nearest major cross-street rather than the full postal address.`,
+
+        33: `Dearborn is east of Wells. Both are north-south streets downtown, and Wells is farther west than Dearborn, so Dearborn is east of it.`,
+
+        34: `The packet’s memorized direct route from downtown Chicago to downtown Oak Park is I-290 to Harlem. This is a suburb-routing question, so use the tested route from the study material.`,
+
+        35: `Ogden runs southwest from the Chicago Avenue area. This is a diagonal-street direction question, similar to Clybourn and Elston.`,
+
+        36: `Clark is not treated as a true diagonal street in this packet, while Elston, Archer, and Lincoln are. This is a memorization item rather than a logic question.`,
+
+        37: `Congress Plaza Hotel is on South Michigan Avenue near Ida B. Wells Drive, so Michigan & Ida B. Wells is the best answer. It is one of the main hotel landmarks near Grant Park.`,
+
+        38: `2124 is an even number. On north-south streets like Ashland, even-numbered addresses are on the west side and odd-numbered addresses are on the east side. That is why West is correct.`,
+
+        39: `Chicago uses about 8 blocks per mile. Therefore 16 Chicago blocks equal about 2 miles. This is one of the most important mental-conversion facts for route questions.`,
+
+        40: `3935 is an odd number. On east-west streets like Addison, odd-numbered addresses are on the south side and even-numbered addresses are on the north side. لذلك the correct answer is South.`,
+
+        41: `Van Buren forms the south border of the Loop. The four Loop boundaries commonly memorized are Lake, Wabash, Van Buren, and Wells.`,
+
+        42: `Pulaski is 4000 West. This fits the standard west-side grid sequence: Halsted 800, Ashland 1600, Western 2400, Kedzie 3200, Pulaski 4000, Cicero 4800.`,
+
+        43: `Navy Pier is the landmark nearest Grand and Streeter. This is a classic tourist-landmark location question in the packet.`,
+
+        44: `Chicago Mercantile Exchange is tied to Wacker and Monroe in the packet. It is not the same as Board of Trade, which is associated with LaSalle and Jackson.`,
+
+        45: `Washington Street is memorized as one-way eastbound in the Loop. It helps to study Washington together with Randolph and Dearborn when reviewing Loop traffic directions.`,
+
+        46: `Lincoln Park is the park that contains both Lincoln Park Zoo and the Chicago History Museum. This is a landmark-combination memory question.`,
+
+        47: `Chicago Police Headquarters/Public Safety Headquarters is associated with Michigan Avenue in the study packet. This is another downtown civic-location memorization item.`,
+
+        48: `The Greyhound Bus Station is again tied to Harrison and Desplaines. Repeated questions like this usually mean the packet considers that location high priority.`,
+
+        49: `Cicero Avenue is the memorized street running in a similar direction to I-94 west toward Wisconsin in this packet. Use the study-sheet answer even if you know other possible route logic.`,
+
+        50: `From downtown Chicago toward Aurora, the memorized route is I-290 to I-88. This is one of the main westbound suburb routing patterns you should know.`,
+
+        51: `The Metropolitan Correctional Center is located near Van Buren and Clark. In the packet it is tied to 71 W Van Buren.`,
+
+        52: `This is true for the exam because a service animal and an emotional support animal are not treated the same way. A public chauffeur may not deny service because of a true service animal, but the packet says emotional support animals do not receive that same protection.`,
+
+        53: `The public chauffeur license card must be displayed at all times in a visible place while on duty. This is meant so passengers and inspectors can clearly verify that the driver is licensed.`,
+
+        54: `If the card is lost or stolen, the chauffeur should report it to the Chicago Police Department and obtain a police report in order to request a duplicate. The key exam point is that doing nothing or waiting until renewal is wrong.`,
+
+        55: `BACP must be notified within 30 days of a chauffeur’s home address change. This is one of the standard compliance deadlines to memorize.`,
+
+        56: `This is false because BACP requires a real residential address. A Post Office Box cannot be used as the chauffeur’s residential address.`,
+
+        57: `This is true because name changes must be reported within 30 days, and the chauffeur must provide documentation of the change.`,
+
+        58: `This is false because limousine drivers do not have the same street-hail and cab-stand rights as taxi drivers. That distinction between restricted and non-restricted chauffeurs is important.`,
+
+        59: `This is false because a leased public passenger vehicle cannot be sub-leased to another chauffeur during the lease term.`,
+
+        60: `The most direct route is the correct answer because the chauffeur must take the passenger by the most direct route unless the passenger agrees to a different one.`,
+
+        61: `This is true because if the chauffeur wants to take a route that is not the most direct one, the passenger’s verbal permission is required first.`,
+
+        62: `This is false because even if GPS is needed, the chauffeur should not actively interact with maps or GPS while driving after the trip begins.`,
+
+        63: `This is true because the chauffeur may not take a passenger somewhere other than the destination the passenger requested.`,
+
+        64: `This is true because using a hand-held mobile phone to talk or text while driving is prohibited.`,
+
+        65: `All of the above is correct because the packet lists age/license requirement, written exam, and fingerprint-based background check as required parts of becoming licensed.`,
+
+        66: `The correct answer is 60 days. That is the renewal window the packet tells you to memorize.`,
+
+        67: `All of the above is correct because the chauffeur has due-process rights, including using a lawyer, requesting a hearing, and presenting evidence.`,
+
+        68: `The packet says alcohol is allowed only in a limousine that has a divider between the passengers and the driver. The other choices are too broad or directly incorrect for the exam.`,
+
+        69: `The true statement is that if a license lapses more than 12 months, the chauffeur must apply again as a new applicant. This is a deadline-based renewal rule.`,
+
+        70: `If the chauffeur’s license or state license is suspended or revoked, the chauffeur must surrender the public chauffeur license card upon request to authorized personnel.`,
+
+        71: `This is true because forging or altering any official chauffeur-related document is treated as an aggravated offense.`,
+
+        72: `This is true because discrimination against a passenger or prospective passenger is considered an aggravated offense under the Chicago Human Rights rules.`,
+
+        73: `If the City of Chicago Public Chauffeur license is under suspension, the driver is not permitted to operate a public passenger vehicle as a public passenger vehicle. That is the key legal consequence.`,
+
+        74: `Refusal is prohibited. The packet is very direct on this point: allergies, paperwork, and size are not valid reasons to refuse a person with a service animal.`,
+
+        75: `This is false because emotional support dogs are not treated the same as service animals under the ADA for this exam material.`,
+
+        76: `This is false because a public chauffeur may not deny service to a passenger because that passenger has a service animal.`,
+
+        77: `This is false because emotional therapy dogs and guard dogs are not automatically considered service animals for this rule.`,
+
+        78: `This is false because the chauffeur cannot use questioning as a way to deny service due to lack of proof in the way described.`,
+
+        79: `The packet gives $200 fine and up to 15-day suspension as the first-offense city penalty for refusing service to a person with a service animal.`,
+
+        80: `This is false because medical transportation vehicles involve additional qualifications or training and cannot simply be driven whenever the chauffeur feels ready.`,
+
+        81: `The correct answer is No Smoking sign. The other listed items are not the lawful display identified in the packet.`,
+
+        82: `This is false because public chauffeurs may not go into clubs, hotels, airports, or other businesses just to solicit patronage.`,
+
+        83: `This is true because arranged meet-and-greet service is treated differently from prohibited solicitation.`,
+
+        84: `This is true because professionalism in the packet includes good city knowledge, helpful service, and defensive driving.`,
+
+        85: `The correct answer is 3 feet. This is one of the main cyclist-safety rules and is worth memorizing exactly.`,
+
+        86: `This is false because parking or standing in a bicycle lane is not allowed, even briefly under the rule described here.`,
+
+        87: `The packet says the speed limit on Chicago streets is 30 mph unless a different limit is posted.`,
+
+        88: `This is true because pedestrians in unmarked crosswalks still have the right-of-way.`,
+
+        89: `This is false because heavy traffic does not excuse blocking intersections or crosswalks.`,
+
+        90: `This is false because the chauffeur should use a legal stopping point and drop off passengers as close to the curb as possible.`,
+
+        91: `This is true because the safety material stresses that survival probability drops sharply when a pedestrian is hit at 40 mph.`,
+
+        92: `This is true because opening a vehicle door into a bicyclist’s path can lead to a fine of up to $1,000 according to the packet.`,
+
+        93: `The correct action is to check mirrors and the right-side blind spot. Drivers must not assume a bicyclist will slow down or yield.`,
+
+        94: `Passengers should be dropped off as close to the curb as possible. This reduces risk to passengers, cyclists, and traffic.`,
+
+        95: `The recommended communication method is to ask short questions that allow short answers. This is part of disability/customer-service guidance.`,
+
+        96: `This is true because hands-free devices necessary for servicing passengers may be used as long as they do not contribute to distracted driving.`,
+
+        97: `This is true because chauffeurs must keep the vehicle interior free from unpleasant or noxious odors.`,
+
+        98: `The packet answer is whenever they take a leave of absence. This is a memorization/compliance item.`,
+
+        99: `This is true because the interior must be kept clean and free from materials that could damage clothing or property.`,
+
+        100: `Palmer House Hilton is the correct answer because it is the major hotel associated with State and Monroe.`,
+
+        101: `Ambassador Gold Coast Hotel is correct because that address, 1301 N State Parkway, is tied to it in your hotel list.`,
+
+        102: `The Drake is memorized as Michigan and Walton. This is one of the most classic hotel-location pairs in the packet.`,
+
+        103: `Hyatt Regency Chicago is associated with Wacker and Michigan in your study list.`,
+
+        104: `InterContinental Chicago Magnificent Mile is on Michigan Avenue, not State, LaSalle, or Wacker.`,
+
+        105: `Hotel Allegro is the hotel tied to Randolph and Wells in the packet.`,
+
+        106: `DoubleTree by Hilton Chicago - Magnificent Mile is the hotel most closely tied to Ohio and Fairbanks in the study material.`,
+
+        107: `Warwick Allerton is the hotel you should memorize for Michigan and Huron.`,
+
+        108: `Trump International Hotel and Tower Chicago is the hotel associated with Wabash and the Chicago River.`,
+
+        109: `Renaissance Chicago Downtown Hotel is listed at 1 W. Wacker Drive.`,
+
+        110: `W Chicago - City Center Hotel is the hotel at 172 W Adams Street in the packet.`,
+
+        111: `Chicago O'Hare Hilton is singled out in the packet as the only hotel requiring airport tax stamp from public chauffeurs.`,
+
+        112: `Congress Plaza Hotel is at 520 S Michigan Avenue, near Michigan and Ida B. Wells.`,
+
+        113: `Chicago State University is the school associated with 95th and King Drive.`,
+
+        114: `DePaul Downtown is the campus associated with Jackson and Wabash.`,
+
+        115: `DePaul Lincoln Park is the campus associated with Sheffield and Fullerton.`,
+
+        116: `Northwestern Downtown is linked to Chicago Avenue and DuSable Lake Shore Drive in the packet.`,
+
+        117: `Northeastern University is the school associated with Bryn Mawr and St. Louis.`,
+
+        118: `UIC is tied to Halsted and Roosevelt, which is why that answer is correct.`,
+
+        119: `University of Chicago is memorized as 59th and Cottage Grove in the packet.`,
+
+        120: `South of Grand, Fairbanks becomes Columbus. This is one of the naming-change facts the packet expects you to memorize.`,
+
+        121: `2818 is even, and on Addison, even-numbered addresses are on the north side. That is why North is correct.`,
+
+        122: `Cicero Avenue is the alternate route for the Edens according to the packet.`,
+
+        123: `Chicago Avenue is 800 North. This is another core grid fact that should become automatic.`,
+
+        124: `Lincoln Park is the correct answer because it contains both Lincoln Park Zoo and the Chicago History Museum.`,
+
+        125: `Oak Park is famous for Frank Lloyd Wright architecture. This is a common Chicagoland landmark association.`,
+
+        126: `Grand Avenue becomes diagonal west of Western Avenue according to the packet.`,
+
+        127: `Palmer House Hilton is again the hotel associated with Monroe and State.`,
+
+        128: `Illinois Masonic Hospital is tied to Broadway and Wellington in this question set. It is on the North Side and should be remembered as a hospital-location question, not a general landmark question.`,
+
+        129: `Wentworth is the key Chinatown cross street in the packet. Chinatown is commonly tied to Cermak and Wentworth and is known for Chinese restaurants, shops, and cultural landmarks.`,
+
+        130: `Orchestra Hall is at Michigan and Adams, which is also the Chicago Symphony Center area.`,
+
+        131: `Ogilvie Transportation Center is located on Madison Street.`,
+
+        132: `Amtrak departs from Union Station. Ogilvie is primarily associated with Metra commuter service, not Amtrak.`,
+
+        133: `State separates east and west, while Madison separates north and south. This is the single most important Chicago grid fact.`,
+
+        134: `Greektown is centered around Halsted and Adams in the packet. It is known for Greek restaurants, dining, and nightlife.`,
+
+        135: `Little Village is tied to 26th and Kedzie, one of the most important neighborhood memory pairs. It is known for Mexican food, shopping, and Latino community culture.`,
+
+        136: `Wacker Drive is the street with upper and lower levels and changing direction around downtown.`,
+
+        137: `Washington and Randolph are the one-way Loop streets you are expected to memorize from this set.`,
+
+        138: `The Downtown Loop boundaries in this packet are Lake, Wabash, Van Buren, and Wells.`,
+
+        139: `Little Italy is memorized as Taylor and Racine. It is known for Italian history, restaurants, and its location near UIC.`,
+
+        140: `Ukrainian Village is tied to Chicago and Western. It is known for Ukrainian heritage, churches, restaurants, and neighborhood character.`,
+
+        141: `Little India is tied to Western and Devon. It is known for Indian and South Asian restaurants, grocery stores, and shops.`,
+
+        142: `Aon Center is closest to Randolph and Columbus.`,
+
+        143: `Chicago Theatre is at State and Lake.`,
+
+        144: `Civic Opera House is closest to Wacker and Madison.`,
+
+        145: `Cook County Jail is closest to 26th and California.`,
+
+        146: `Dearborn Street Station is located at 47 W. Polk Street.`,
+
+        147: `Union Station is memorized as Canal and Adams.`,
+
+        148: `United Center is associated with Damen and Madison.`,
+
+        149: `Wrigley Field is associated with Addison and Clark.`,
+
+        150: `Willis Tower is tied to Jackson and Wacker in this question set.`,
+
+        151: `Northwestern Memorial Hospital is in Streeterville near Chicago Avenue and Fairbanks. This is one of the most important hospital locations to memorize because it is a major downtown hospital.`,
+        
+        152: `Rush University Medical Center is on the Near West Side near Madison and Ashland. It is commonly associated with the Illinois Medical District.`,
+
+        153: `John H. Stroger Jr. Hospital is near Harrison and Damen on the Near West Side. It is closely associated with the medical district and with I-290 access questions.`,
+
+        154: `University of Chicago Medical Center is in Hyde Park and is commonly tied to the 59th and Cottage Grove area in this study set. It should be remembered together with the University of Chicago area.`, 
+
+        155: `Hilton Chicago is one of the major historic hotels on South Michigan Avenue near Grant Park. In the exam material it is commonly tied to Michigan Avenue and 8th Street. Because of its size and its proximity to Grant Park and McCormick Place events, it is an important hotel for chauffeurs to recognize.`,
+
+        156: `Sheraton Grand Chicago is located in the River East area near the Chicago River and close to Navy Pier. In many chauffeur study sheets it is simply remembered as being in the River East district rather than tied to a single major intersection.`,
+
+        157: `Four Seasons Hotel Chicago is located at 120 East Delaware Place on North Michigan Avenue's Magnificent Mile area. It is one of the luxury hotels associated with the Michigan Avenue shopping district.`,
+
+        158: `The Westin Michigan Avenue is associated with Michigan Avenue and Delaware Place. It sits along the Magnificent Mile and is frequently grouped with other luxury hotels along North Michigan Avenue.`,
+
+        159: `The Peninsula Chicago is memorized as Superior and Rush. It is a luxury hotel located just west of North Michigan Avenue and is commonly associated with the Magnificent Mile hotel district.`,
+
+        160: `W Chicago Lakeshore is located near Navy Pier and Lake Shore Drive on the east side of Streeterville. For exam purposes it is often remembered simply as being near Navy Pier and the lakefront hotels.`,
+      };
+
+      if (detailedById[question.id]) {
+        return detailedById[question.id];
+      }
+
+      return question.explanation || `The correct answer is "${answer}".`;
+    }
+
+    function renderFeedback(question, savedAnswer, mode) {
+      const box = document.getElementById("feedbackBox");
+      box.className = "feedback";
+
+      if (mode !== "practice" || savedAnswer === undefined) {
+        box.innerHTML = "";
+        box.classList.remove("show");
+        return;
+      }
+
+      const explanationHtml = `
+        <div class="feedback-explanation">
+          <strong>Explanation:</strong> ${escapeHtml(getExplanation(question))}
+        </div>
+      `;
+
+      if (savedAnswer === question.answer) {
+        box.classList.add("show", "correct");
+        box.innerHTML = `
+          Correct. The answer is <strong>${escapeHtml(question.answer)}</strong>.
+          ${explanationHtml}
+        `;
+      } else {
+        box.classList.add("show", "wrong");
+        box.innerHTML = `
+          Wrong. You selected <strong>${escapeHtml(savedAnswer)}</strong>.
+          Correct answer: <strong>${escapeHtml(question.answer)}</strong>.
+          ${explanationHtml}
+        `;
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < selectedQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function submitQuiz() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+
+      quizEndedAt = new Date();
+      let correctCount = 0;
+
+      selectedQuestions.forEach(q => {
+        if (userAnswers[q.id] === q.answer) correctCount++;
+      });
+
+      const total = selectedQuestions.length;
+      const percent = ((correctCount / total) * 100).toFixed(1);
+      const elapsedSeconds = Math.floor((quizEndedAt - quizStartedAt) / 1000);
+
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      document.getElementById("scoreLine").innerText = `Score: ${correctCount} / ${total}`;
+      document.getElementById("percentLine").innerText = `Percent: ${percent}%`;
+      document.getElementById("timeLine").innerText = `Time used: ${formatTime(elapsedSeconds)}`;
+
+      renderReview();
+    }
+
+    function renderReview() {
+      const review = document.getElementById("reviewContainer");
+      review.innerHTML = "";
+
+      selectedQuestions.forEach(q => {
+        const userAnswer = userAnswers[q.id] || "(No answer)";
+        const isCorrect = userAnswer === q.answer;
+
+        const div = document.createElement("div");
+        div.className = "review-item";
+
+        div.innerHTML = `
+          <div><strong>Q${q.id}.</strong> ${escapeHtml(q.question)}</div>
+          <div class="muted" style="margin-top:8px;">Category: ${escapeHtml(prettifyCategory(q.category))}</div>
+          <div class="muted" style="margin-top:8px;">
+            Your answer: <span class="${isCorrect ? "correct" : "wrong"}">${escapeHtml(userAnswer)}</span>
+          </div>
+          <div class="muted" style="margin-top:4px;">
+            Correct answer: <span class="correct">${escapeHtml(q.answer)}</span>
+          </div>
+          <div class="muted" style="margin-top:8px;">
+            <strong>Explanation:</strong> ${escapeHtml(getExplanation(q))}
+          </div>
+        `;
+
+        review.appendChild(div);
+      });
+    }
+
+    function goHome() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+
+      selectedQuestions = [];
+      currentIndex = 0;
+      userAnswers = {};
+      quizStartedAt = null;
+      quizEndedAt = null;
+
+      document.getElementById("setupScreen").classList.remove("hidden");
+      document.getElementById("quizScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("feedbackBox").className = "feedback";
+      document.getElementById("feedbackBox").innerHTML = "";
+    }
+
+    function restartQuiz() {
+      goHome();
+    }
+  </script>
+</body>
+</html>
